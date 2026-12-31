@@ -1,0 +1,213 @@
+classDiagram
+class Unit {
+<<abstract>>
+-UnitType type
+-int experience
+-int health
+-int maxHealth
+-int damage
+-int accuracy
+-int armor
+-int initiative
+-boolean alive
+-boolean defending
+-boolean paralyzed
++getValidTargets(enemySlots, allySlots, mySlot)*
++getRole()* UnitRole
++attack(Unit target)
++takeDamage(int amount)
++heal(int amount)
++gainExperience(int xp)
++startDefending()
++paralyze()
++reviveWithOneHp()
++applyMaxEvolutionLevelUp()
+}
+
+    class MeleeUnit {
+        <<abstract>>
+        +getValidTargets() List~Unit~
+    }
+    class RangedUnit {
+        <<abstract>>
+        +getValidTargets() List~Unit~
+    }
+    class HealerUnit {
+        <<abstract>>
+        +getValidTargets() List~Unit~
+        +healTarget(Unit target)
+    }
+    class MageUnit {
+        <<abstract>>
+        +getValidTargets() List~Unit~
+        +attackAll(List~Unit~ enemies)
+    }
+
+    Unit <|-- MeleeUnit
+    Unit <|-- RangedUnit
+    Unit <|-- HealerUnit
+    Unit <|-- MageUnit
+
+    MeleeUnit <|-- Hero
+    MeleeUnit <|-- Boss
+
+    class Hero {
+        -int level
+        -int baseMovePoints
+        -Equipment equipment
+        -Inventory inventory
+        +getMovePoints() int
+        +getEffectiveArmor() int
+        +getDamage() int
+        +getAccuracy() int
+        +levelUp()
+    }
+
+    class Squad {
+        #List~Unit~ units
+        +add(Unit)
+        +getAliveUnits() List~Unit~
+        +isDefeated() boolean
+        +getStrongest() Unit
+    }
+    class PlayerSquad {
+        -Hero hero
+        +getHero() Hero
+    }
+    class EnemySquad {
+        +getTotalExperienceReward() int
+    }
+
+    Squad <|-- PlayerSquad
+    Squad <|-- EnemySquad
+    PlayerSquad o-- Hero
+
+    class Item {
+        -ItemType type
+        +getName() String
+        +getSlot() ItemSlot
+    }
+    class ItemType {
+        <<enumeration>>
+        BOOTS_1
+        SWORD_1
+        ARMOR_1
+        SHIELD_1
+        BANNER_ACCURACY
+        ARTIFACT_1
+        ...
+        POTION
+    }
+    class Inventory {
+        -List~Item~ items
+        -int potionCount
+        +add(Item)
+        +usePotion() boolean
+    }
+    class Equipment {
+        -Item weapon
+        -Item armor
+        -Item shield
+        -Item boots
+        -Item banner
+        -Item artifact
+        +equip(Item) Item
+        +unequip(ItemSlot) Item
+    }
+
+    Item --> ItemType
+    Hero *-- Equipment
+    Hero *-- Inventory
+    Inventory o-- Item
+    Equipment o-- Item
+
+    class GameMap {
+        -Tile[][] tiles
+        +getTile(int, int) Tile
+        +getTilesInRadius(int, int, int) List~Tile~
+    }
+    class Tile {
+        -int x
+        -int y
+        -TileType type
+        -boolean passable
+        -boolean visited
+        -EnemySquad enemy
+        -Chest chest
+    }
+    class GameState {
+        -GameMap map
+        -PlayerSquad playerSquad
+        -Hero hero
+        -int mana
+        -int movePoints
+        -int turnNumber
+        -LootService lootService
+        +endTurn()
+        +syncMovePointsWithHero()
+    }
+    class Chest {
+        -boolean opened
+        +open()
+    }
+    class LootService {
+        -int nextIndex
+        +nextArtifact() Item
+    }
+
+    GameState *-- GameMap
+    GameState *-- PlayerSquad
+    GameState *-- LootService
+    GameMap *-- Tile
+    Tile o-- EnemySquad
+    Tile o-- Chest
+
+    class Battle {
+        -List~Unit~ allies
+        -List~Unit~ enemies
+        -List~Unit~ turnOrder
+        -int roundNumber
+        -BattleState state
+        +getCurrentUnit() Unit
+        +nextTurn()
+        +skipCurrent()
+        +checkEnd()
+        +getAllySlots() List~Unit~
+        +getEnemySlots() List~Unit~
+    }
+    class BattleState {
+        <<enumeration>>
+        ONGOING
+        VICTORY
+        DEFEAT
+    }
+    Battle --> BattleState
+    Battle o-- Unit
+
+    class BattleService {
+        <<static>>
+        +attack(Unit, Unit)
+        +heal(HealerUnit, Unit)
+        +mageAttackAll(MageUnit, List~Unit~)
+        +calculateExperienceReward(List~Unit~, int) int
+    }
+    BattleService ..> Battle
+    BattleService ..> Unit
+
+    class ProgressionService {
+        <<static>>
+        +processSquad(Squad) boolean
+    }
+    ProgressionService ..> Squad
+
+    class MapController
+    class BattleController
+    class SquadController
+    class MainMenuController
+
+    MapController --> GameState
+    MapController --> MapView
+    BattleController --> Battle
+    BattleController --> BattleView
+    SquadController --> GameState
+    SquadController --> SquadView

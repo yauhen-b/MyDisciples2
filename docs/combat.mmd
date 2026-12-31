@@ -1,0 +1,23 @@
+sequenceDiagram
+participant Player
+participant BattleController
+participant BattleService
+participant Unit
+participant BattleView
+
+    Player->>BattleController: Нажал «Атака»
+    BattleController->>Battle: getCurrentUnit()
+    Battle->>Unit: getValidTargets(enemySlots, allySlots, mySlot)
+    Unit-->>BattleController: List<Unit> targets
+    BattleController->>BattleView: setHighlighted(targets)
+    Player->>BattleController: Клик по цели
+    BattleController->>BattleService: attack(attacker, target)
+    BattleService->>Unit: takeDamage(finalDamage)
+    BattleService-->>BattleController: лог боя
+    BattleController->>Battle: nextTurn()
+    Battle->>Battle: checkEnd()
+    alt Все враги мертвы
+        BattleController->>Player: VictoryView
+    else Есть живые
+        BattleController->>Battle: getCurrentUnit()
+    end

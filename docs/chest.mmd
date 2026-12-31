@@ -1,0 +1,17 @@
+sequenceDiagram
+participant Player
+participant MapController
+participant Chest
+participant ChestRewardDialog
+participant GameState
+
+    Player->>MapController: Клик по сундуку
+    MapController->>GameState: spendMovePoints(1)
+    MapController->>Chest: open()
+    MapController->>ChestRewardDialog: show(state, onDone)
+    Player->>ChestRewardDialog: Выбор «Артефакт»
+    ChestRewardDialog->>GameState: lootService.nextArtifact()
+    GameState-->>ChestRewardDialog: Item
+    ChestRewardDialog->>GameState: hero.inventory.add(item)
+    ChestRewardDialog-->>MapController: onDone
+    MapController->>MapView: redraw()
